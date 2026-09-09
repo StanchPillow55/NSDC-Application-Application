@@ -1,0 +1,24 @@
+{
+	"name": "spartan-developers",
+	"main": "worker/index.js",
+	"compatibility_date": "2026-09-01",
+	"compatibility_flags": [
+		"nodejs_compat"
+	],
+	"workers_dev": true,
+	"preview_urls": true,
+	"assets": {
+		"directory": "./dist",
+		"binding": "ASSETS",
+		"not_found_handling": "404-page",
+		"run_worker_first": true
+	},
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "spartan-developers-db",
+			"database_id": "61415e16-69e1-4e38-8507-bc65ae4aee8a",
+			"migrations_dir": "migrations"
+		}
+	]
+}

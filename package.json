@@ -1,0 +1,20 @@
+{
+  "name": "spartan-developers",
+  "version": "1.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Responsive webpage for Spartan Developers, a fictional SJSU student organization.",
+  "scripts": {
+    "dev": "vite",
+    "dev:full": "npm run build && wrangler dev",
+    "build": "vite build",
+    "preview": "vite preview",
+    "db:migrate:local": "wrangler d1 migrations apply spartan-developers-db --local",
+    "deploy": "npm run build && wrangler deploy",
+    "deploy:temporary": "npm run build && wrangler deploy --temporary"
+  },
+  "devDependencies": {
+    "vite": "^8.2.2",
+    "wrangler": "^4.130.0"
+  }
+}

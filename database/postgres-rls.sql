@@ -10,9 +10,11 @@ CREATE TABLE IF NOT EXISTS newsletter_subscribers (
   created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   source TEXT NOT NULL DEFAULT 'website',
   user_agent TEXT,
-  ip_hash TEXT,
-  CONSTRAINT newsletter_email_unique UNIQUE (lower(email))
+  ip_hash TEXT
 );
+
+CREATE UNIQUE INDEX IF NOT EXISTS newsletter_email_unique
+  ON newsletter_subscribers (lower(email));
 
 CREATE TABLE IF NOT EXISTS join_requests (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -37,13 +39,16 @@ ALTER TABLE newsletter_subscribers ENABLE ROW LEVEL SECURITY;
 ALTER TABLE join_requests ENABLE ROW LEVEL SECURITY;
 ALTER TABLE contact_messages ENABLE ROW LEVEL SECURITY;
 
+-- The anon and authenticated roles exist on Supabase. Elsewhere, create them first.
+GRANT INSERT ON newsletter_subscribers, join_requests, contact_messages TO anon, authenticated;
+
 -- Anonymous website visitors may INSERT only (subscribe / join / contact).
 CREATE POLICY newsletter_anon_insert
   ON newsletter_subscribers
   FOR INSERT
   TO anon, authenticated
   WITH CHECK (
-    email ~* '^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$'
+    email ~* '^[^\s@]+@[^\s@]+\.[^\s@]+$'
     AND char_length(email) <= 254
     AND source = 'website'
   );
@@ -54,7 +59,7 @@ CREATE POLICY join_anon_insert
   TO anon, authenticated
   WITH CHECK (
     char_length(trim(name)) BETWEEN 1 AND 120
-    AND email ~* '^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$'
+    AND email ~* '^[^\s@]+@[^\s@]+\.[^\s@]+$'
     AND char_length(email) <= 254
     AND char_length(coalesce(major, '')) <= 120
     AND char_length(coalesce(interest, '')) <= 500
@@ -66,7 +71,7 @@ CREATE POLICY contact_anon_insert
   TO anon, authenticated
   WITH CHECK (
     char_length(trim(name)) BETWEEN 1 AND 120
-    AND email ~* '^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$'
+    AND email ~* '^[^\s@]+@[^\s@]+\.[^\s@]+$'
     AND char_length(email) <= 254
     AND char_length(trim(message)) BETWEEN 1 AND 2000
   );

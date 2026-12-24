@@ -11,7 +11,8 @@
     "preview": "vite preview",
     "db:migrate:local": "wrangler d1 migrations apply spartan-developers-db --local",
     "deploy": "npm run build && wrangler deploy",
-    "deploy:temporary": "npm run build && wrangler deploy --temporary"
+    "deploy:temporary": "npm run build && wrangler deploy --temporary",
+    "test": "node --test test/*.test.js"
   },
   "devDependencies": {
     "vite": "^8.2.2",

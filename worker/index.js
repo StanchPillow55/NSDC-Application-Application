@@ -86,6 +86,9 @@ async function hashValue(value) {
  */
 function checkRateLimit(key) {
   const now = Date.now();
+  if (rateBuckets.size > 1000) {
+    for (const [old, bucket] of rateBuckets) if (bucket.resetAt <= now) rateBuckets.delete(old);
+  }
   const current = rateBuckets.get(key);
 
   if (!current || current.resetAt <= now) {

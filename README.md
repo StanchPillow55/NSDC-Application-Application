@@ -4,11 +4,9 @@ Responsive webpage for **Spartan Developers**, a fictional San José State Unive
 
 ## Live site
 
-- **HTTPS deployment:** [https://spartan-developers.luck-twig.workers.dev](https://spartan-developers.luck-twig.workers.dev)
-- Hosted on Cloudflare Workers with automatic TLS/SSL on `workers.dev` DNS
-- Form posts write to Cloudflare D1 through secured API routes
+[https://spartan-developers.luck-twig.workers.dev](https://spartan-developers.luck-twig.workers.dev), on Cloudflare Workers.
 
-> Temporary preview deployments expire unless claimed into a Cloudflare account within 60 minutes of deploy. Re-run `npm run deploy:temporary` if needed, then open the printed Claim URL.
+This is a lasting deployment, not a temporary preview. On 2026-12-24 it served the same page as this code builds. The forms on the live site were not submitted in that check.
 
 ## Features
 
@@ -25,7 +23,7 @@ Responsive webpage for **Spartan Developers**, a fictional San José State Unive
 ## Local development
 
 ```bash
-npm install
+npm ci
 npm run dev
 ```
 
@@ -39,30 +37,27 @@ npx wrangler d1 migrations apply spartan-developers-db --local
 npx wrangler dev --local --port 43126
 ```
 
+## Test
+
+```bash
+npm test
+```
+
+The tests run the Worker in Node (22.13 or newer) against a real SQLite database built from `migrations/`. They need no Cloudflare account.
+
 ## Deploy (Cloudflare)
 
-Unauthenticated temporary preview:
-
-```bash
-npm run deploy:temporary
-```
-
-Create / migrate the database (after a temporary account exists):
-
-```bash
-npx wrangler d1 create spartan-developers-db --update-config --binding DB --temporary
-npx wrangler d1 migrations apply spartan-developers-db --remote --temporary
-npm run deploy:temporary
-```
-
-Claim the preview from the Claim URL printed by Wrangler, then attach a custom domain in the Cloudflare dashboard for permanent DNS.
-
-Authenticated production deploy:
+Needs access to the Cloudflare account that owns the site:
 
 ```bash
 npx wrangler login
+npx wrangler d1 migrations apply spartan-developers-db --remote   # only after adding a migration
 npm run deploy
 ```
+
+To deploy your own copy, first run `npx wrangler d1 create spartan-developers-db` and put the new `database_id` in `wrangler.jsonc`.
+
+`npm run deploy:temporary` makes a throwaway preview without an account. It expires in 60 minutes unless you open the printed Claim URL.
 
 ## Security model
 
@@ -74,8 +69,19 @@ npm run deploy
 | Data access | Worker-only D1 binding (no public DB credentials in the client) |
 | Postgres RLS | `database/postgres-rls.sql` — anon/authenticated may `INSERT` only; no `SELECT` |
 
+### Limits
+
+- Rate limits are kept in each Worker instance's memory (8 posts a minute per form and address), so they slow abuse but do not stop it.
+- IP addresses are stored as plain SHA-256 hashes. Someone with the database could work them back out.
+- There is no page for reading submissions, no email is sent, and there is no unsubscribe link, although the page mentions one. Use `npx wrangler d1 execute` to read the tables.
+- The Postgres file is an alternative that the site does not use.
+
 ## Stack
 
 - HTML + CSS + vanilla JavaScript
 - Vite for frontend builds
 - Cloudflare Workers + D1 for HTTPS hosting and persistence
+
+## License
+
+[MIT](LICENSE)
